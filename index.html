@@ -442,26 +442,35 @@ function setRegisteredParticipant(p){
 }
 $('register').onclick=async()=>{
   if(participant)return;
-  const name=$('participantName').value.normalize('NFKC').trim().replace(/\\s+/g,' ');
+  const name=$('participantName').value.normalize('NFKC').trim().replace(/\s+/g,' ');
   if(!name){$('registerStatus').textContent='请先输入姓名。';return}
   if([...name].length>16){$('registerStatus').textContent='姓名不能超过 16 个字符。';return}
   const button=$('register');
   button.disabled=true;button.textContent='登记中…';
+  $('registerStatus').textContent='正在连接登记服务器，请稍候…';
   const participantId=crypto.randomUUID();
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),12000);
   try{
     const response=await fetch(API+'/api/register',{
       method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({participantId,name})
+      body:JSON.stringify({participantId,name}),
+      signal:controller.signal,
+      cache:'no-store'
     });
     const data=await response.json();
-    if(!response.ok)throw new Error(data.error||'姓名登记失败');
+    if(!response.ok)throw new Error(data.error||'姓名登记失败（HTTP '+response.status+'）');
     participant={participantId:data.participantId,name:data.name};
     localStorage.setItem(participantKey,JSON.stringify(participant));
     $('registerStatus').textContent='姓名登记成功。';
     setRegisteredParticipant(participant);
   }catch(error){
-    $('registerStatus').textContent=error.message||'登记失败，请检查网络后重试。';
-    button.disabled=false;button.textContent='确认姓名';
+    $('registerStatus').textContent=error.name==='AbortError'
+      ?'连接登记服务器超时（12秒）。请检查网络，稍后重试；不要反复更换姓名。'
+      :(error instanceof TypeError?'无法连接登记服务器，请检查网络或稍后重试。':(error.message||'登记失败，请稍后重试。'));
+    button.disabled=false;button.textContent='重新登记';
+  }finally{
+    clearTimeout(timeout);
   }
 };
 $('start').onclick=()=>{
