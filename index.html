@@ -178,6 +178,7 @@ dialog{padding:20px}
 <button class="tool" id="sound" aria-label="开启音效" aria-pressed="false" title="开启音效">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9H7L12 5V19L7 15H3Z"/><path id="waves" d="M16 10L21 15M16 15L21 10"/></svg>
 </button>
+<button class="tool" id="leaderboard" title="查看实时排名">🏆 实时排名</button>
 <button class="tool" id="rules"><svg class="rules-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8H16M8 12H16M8 16H13"/></svg>答题规则</button>
 </div>
 </header>
@@ -314,6 +315,34 @@ const tiers=[
 const $=id=>document.getElementById(id);
 const letters="ABCD", key="xuxiong-quiz-2027-v1";
 let answers=Array(21).fill(null), index=0, finished=false, sound=false, audio;
+const API_BASE = 'YOUR_CLOUDFLARE_WORKER_URL';
+const participantKey = 'xuxiong-quiz-participant-v1';
+let participantId = localStorage.getItem(participantKey);
+if(!participantId){participantId=crypto.randomUUID();localStorage.setItem(participantKey,participantId)}
+let participantName = localStorage.getItem('xuxiong-quiz-name-v1') || '';
+let leaderboardTimer = null;
+function apiReady(){return /^https:\/\//.test(API_BASE) && !API_BASE.includes('YOUR_CLOUDFLARE')}
+async function loadLeaderboard(){
+  if(!apiReady()) return {configured:false};
+  const response=await fetch(API_BASE+'/api/leaderboard',{cache:'no-store'});
+  if(!response.ok) throw new Error('排行榜暂时不可用');
+  return response.json();
+}
+function renderLeaderboard(data){
+  if(!data.configured && !apiReady()){
+    modal('实时排行榜尚未配置','<p>网页端功能已接入。还需要部署 Cloudflare Worker，并将 API 地址填入 index.html，才能开始汇总真实成绩。</p>');
+    return;
+  }
+  const rows=(data.entries||[]).map((entry,i)=>'<div class="row" style="padding:10px 0;border-bottom:1px solid #f0d9b6"><b>#'+(i+1)+'　'+escapeHtml(entry.name)+'</b><strong>'+entry.score+' 分</strong></div>').join('');
+  modal('🏆 实时排行榜','<p>共 '+(data.total||0)+' 位参与者 · 每 5 秒自动刷新</p>'+(rows||'<p>还没有成绩，快来成为第一名！</p>'));
+}
+function escapeHtml(value){return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function submitScore(result){
+  if(!apiReady()) return false;
+  const response=await fetch(API_BASE+'/api/submit',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({participantId,name:participantName,score:result.total,correct:result.correct,bonus:result.bonus,submittedAt:new Date().toISOString()})});
+  if(!response.ok) throw new Error('成绩上传失败，请稍后重试');
+  return true;
+}
 function medal(n){
   const {border,fill,light,ribbon}=tiers[n];
   return '<path fill="'+ribbon+'" d="M15 36L4 70L17 66L24 76L32 51L40 76L47 66L60 70L49 36Z"/>'+
@@ -383,7 +412,23 @@ function question(i){
   });
   update();$('prompt').focus({preventScroll:true});
 }
-$('start').onclick=()=>{beep();question(index)};
+$('start').onclick=()=>{
+  if(!participantName){
+    const name=prompt('请输入排行榜显示的昵称（2–16 个字符）');
+    if(!name||!name.trim())return;
+    participantName=name.trim().slice(0,16);
+    localStorage.setItem('xuxiong-quiz-name-v1',participantName);
+  }
+  beep();question(index)
+};
+$('leaderboard').onclick=async()=>{
+  try{
+    renderLeaderboard(await loadLeaderboard());
+    if(apiReady()) leaderboardTimer=setInterval(async()=>{try{const data=await loadLeaderboard();renderLeaderboard(data)}catch{}},5000);
+  }catch(error){modal('排行榜暂时不可用','<p>'+escapeHtml(error.message)+'</p>')}
+};
+$('dialog').addEventListener('close',()=>{if(leaderboardTimer){clearInterval(leaderboardTimer);leaderboardTimer=null}});
+
 $('prev').onclick=()=>question(index-1);
 $('next').onclick=()=>index===20?confirmSubmit():question(index+1);
 $('sheet').onclick=()=>{
@@ -406,7 +451,19 @@ function confirmSubmit(){
   }
   modal('确认交卷？','<p>20 道正题已完成，'+(answers[20]?'附加题已选 '+answers[20]:'本次将跳过附加题')+'。交卷后就能看到成绩和奖项。</p><div class="buttons"><button class="action" id="back">返回检查</button><button class="main" id="submit">确认交卷</button></div>');
   $('back').onclick=()=>$('dialog').close();
-  $('submit').onclick=()=>{$('dialog').close();finished=true;save();results();beep(880);celebrate()};
+  $('submit').onclick=async()=>{
+    $('submit').disabled=true;
+    $('submit').textContent='正在提交…';
+    try{
+      const result=score(answers);
+      await submitScore(result);
+      $('dialog').close();finished=true;save();results();beep(880);celebrate();
+      try{const ranking=await loadLeaderboard();const mine=(ranking.entries||[]).findIndex(x=>x.participantId===participantId);if(mine>=0)$('award').textContent+=' 当前排名第 '+(mine+1)+' 名';}catch{}
+    }catch(error){
+      $('submit').disabled=false;$('submit').textContent='重试提交';
+      const message=document.createElement('p');message.className='bad';message.textContent=error.message+'。请检查网络后重试。';$('inside').append(message);
+    }
+  };
 }
 
 function score(a){
