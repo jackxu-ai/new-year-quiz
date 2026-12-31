@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ad151d">
+<meta name="robots" content="noindex,nofollow">
+<title>你有多懂许师兄？｜元旦有奖答题</title>
+<style>
+*{box-sizing:border-box}
+:root{--red:#c72121;--ink:#451c19;--ivory:#fff8e7;--rim:#edce9f;--muted:#825951}
+html{min-height:100%;background:#a8121b}
+body{margin:0;min-height:100vh;min-height:100svh;background:radial-gradient(ellipse at 50% 35%,#ec4631,#bd191f 68%,#950e1a);color:var(--ink);font:16px/1.55 "PingFang SC","Microsoft YaHei",sans-serif;display:grid;place-items:center;padding:34px 24px 58px;position:relative;isolation:isolate}
+body:before,.sky{content:"";position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}
+body:before{background:radial-gradient(#ffcf7950 .85px,transparent 1.2px) 0 0 / 11px 11px;opacity:.43}
+button{cursor:pointer;touch-action:manipulation;border:none;font:inherit;font-weight:700;color:inherit;background:none;padding:0;transition:transform .16s,background .16s}
+button:focus-visible{outline:3px solid #137da1;outline-offset:3px}
+button:disabled{cursor:default;opacity:.48}
+button:active:not(:disabled){transform:translateY(2px)}
+button svg,.logo svg{height:1.25em;width:1.25em;flex-shrink:0}
+[hidden]{display:none!important}
+h1,h2,h3,p{margin:0}
+.wrap{width:min(930px,100%);min-width:0}
+header,.logo,.row,.tool,.main,.action,.prize,.stats,.tools{display:flex;align-items:center}
+header,.row{justify-content:space-between}
+header{margin:0 3px 23px;color:#fff4cf}
+.logo{font-weight:900;letter-spacing:2px;gap:11px;font-size:23px}
+.logo svg{width:35px;height:35px}
+.tools{gap:10px}
+.tool{gap:7px;justify-content:center;height:40px;border:1px solid #ffe5ac87;border-radius:22px;padding:0 16px;font-size:14px}
+#sound{width:40px;padding:0}
+.tool:hover{background:#ffffff20}
+main,dialog{background:var(--ivory);border:1px solid #fff5d9;border-radius:30px;box-shadow:0 8px 0 #f6cb87,0 13px 0 #89141677,0 32px 60px #72040c50;overflow:hidden}
+main{background:linear-gradient(120deg,#fffbef,#fff5da)}
+.hero{display:grid;grid-template-columns:48% 52%;align-items:center;padding:44px 3% 43px 7.7%;position:relative}
+.ribbon{color:#a61515;background:#ffe29c;display:inline-flex;align-items:center;gap:9px;letter-spacing:2px;font-size:15px;font-weight:800;padding:5px 16px;border-radius:9px;transform:rotate(-3deg)}
+.ribbon b{font:900 18px Arial;letter-spacing:1px}
+h1{font-size:clamp(52px,6.1vw,76px);line-height:1.13;font-weight:1000;letter-spacing:1px;margin:21px 0 22px;-webkit-text-stroke:.038em}
+h1 span{color:var(--red);display:inline-block;position:relative;white-space:nowrap}
+h1 svg{width:85%;height:16%;position:absolute;left:0;bottom:-11%}
+.desc{font-size:18px;color:#734138;font-weight:600;letter-spacing:.5px}
+.desc b{font:900 1.17em Arial;color:var(--red)}
+.cat{width:100%;grid-area:1/2/3/3;align-self:center}
+.main,.action{justify-content:center;gap:14px;min-height:53px;padding:10px 24px;border-radius:16px}
+.main{background:linear-gradient(#ef4030,#d6211e);box-shadow:0 5px #a91616,0 10px 18px #bd2a222b;color:white;font-size:18px}
+.main:hover:not(:disabled){background:#f03b29;transform:translateY(-1px)}
+.action{color:#8f3730;background:#ffefd3;border:1px solid #f0c699}
+.action:hover:not(:disabled){background:#ffe3b5}
+#start{max-width:316px;width:100%;min-height:63px;font-size:22px;letter-spacing:2px;gap:24px;margin-top:27px}
+.prizes{border-top:2px dashed var(--rim);display:grid;grid-template-columns:repeat(3,1fr);padding:26px 4%;background:#ffefcc}
+.prize{gap:14px;justify-content:center;line-height:1.5}
+.prize+.prize{border-left:1px solid #eac997}
+.prize svg{width:56px;height:64px}
+.prize strong{font-size:19px;letter-spacing:1px}
+.prize small{display:block;font-size:15px;color:#815342;font-weight:600}
+</style>
+<style>
+.panel{padding:36px 8% 42px}
+.counter{font-weight:bold;color:var(--muted)}
+.counter b{font:900 25px Arial;color:var(--red)}
+.link{color:#a7221e;font-size:15px;padding:8px 0;display:inline-flex;align-items:center;gap:6px}
+.track{background:#f1e2ca;border-radius:5px;height:7px;margin:14px 0 24px;overflow:hidden}
+#bar{height:100%;background:#dd3021;border-radius:5px;transition:width .25s}
+#prompt{font-size:clamp(21px,2.5vw,28px);line-height:1.48;outline:none}
+#choices{display:grid;gap:12px;margin:22px 0}
+.choice{display:flex;align-items:center;gap:14px;padding:11px 18px;text-align:left;background:#fffdf7;border:2px solid #f0d9b6;border-radius:15px;min-height:61px;font-size:17px;font-weight:600;line-height:1.5}
+.choice b{display:grid;place-items:center;flex:none;width:34px;height:34px;color:#994639;background:#ffefd7;border-radius:10px;font:bold 17px Arial}
+.choice[aria-pressed=true]{border-color:#df3524;background:#ffe6d4;color:#ac1e13}
+.choice[aria-pressed=true] b,.num.done{background:#d52c21;color:white}
+.choice[aria-pressed=true]:after{content:"✓";margin-left:auto;font-weight:900}
+@media(hover:hover){.choice:hover{border-color:#ea8a68}}
+#next{min-width:165px}
+#extra{color:var(--red);font-weight:700}
+#result{text-align:center}
+#result>svg{width:116px;display:block;margin:0 auto 10px;filter:drop-shadow(0 6px 3px #ac531323)}
+#result h2{font-size:34px;color:var(--red)}
+.score{font-size:20px;font-weight:bold}
+#total{font:900 72px/1.2 Arial;color:var(--red)}
+.stats{justify-content:center;margin:20px auto 28px;max-width:470px}
+.stats div{flex:1;color:var(--muted);font-size:15px}
+.stats b{display:block;font-size:20px;color:var(--ink)}
+.stats div+div{border-left:1px solid var(--rim)}
+.buttons{display:flex;gap:16px;justify-content:center;margin-top:22px}
+dialog{width:min(470px,93%);color:var(--ink);padding:26px;overflow:auto;max-height:85svh;box-shadow:0 10px 70px #5d070864;border-radius:23px}
+dialog::backdrop{background:#3c0609a8}
+dialog h2{font-size:22px}
+#close{font:28px Arial;width:36px;height:36px;background:#ffebcd;border-radius:50%}
+#inside p{margin:14px 0}
+#inside .prizes{padding:14px 0;border:0;border-radius:14px}
+#inside .prize{flex-direction:column;gap:4px;text-align:center}
+#inside .prize svg{width:36px;height:43px}
+#inside .prize strong{font-size:15px}
+#inside .prize small{font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.num{border-radius:11px;background:#f9e5c4;min-height:42px}
+.num.current{outline:2px solid #8b4132;outline-offset:2px}
+#details{margin-top:22px;text-align:left}
+#details article{border-top:1px dashed #e4bd89;padding:18px 0}
+#details h3{font-size:17px;margin-bottom:6px}
+.good{color:#16704a}.bad{color:#ae201b}
+#spark{pointer-events:none;position:fixed;inset:0;overflow:hidden}
+#spark i{position:absolute;top:-18px;width:9px;height:14px}
+@media(max-width:800px){
+.hero{padding:36px 3% 37px 6%}
+h1{font-size:6.7vw}
+.desc{font-size:15px}
+.prize{gap:6px}
+.prize svg{width:43px;height:53px}
+.prize strong{font-size:17px}
+.prize small{font-size:13px}
+}
+@media(max-width:640px){
+body{padding:22px 14px 40px}
+header{margin:0 1px 18px}
+.logo{font-size:17px;letter-spacing:1px;gap:6px}
+.logo svg{width:27px;height:27px}
+.tool{height:35px;font-size:13px;padding:0 11px;gap:4px}
+#sound{width:35px}
+.tools{gap:6px}
+main{border-radius:23px}
+.hero{padding:26px 20px 27px;display:flex;flex-direction:column}
+.intro{text-align:center}
+.ribbon{font-size:12px;padding:4px 12px;gap:6px}
+.ribbon b{font-size:15px}
+h1{font-size:clamp(26px,8.7vw,46px);margin:17px 0 14px;letter-spacing:0}
+h1 br{display:none}
+.cat{width:min(85%,32svh,290px);margin:9px 0 0}
+#start{margin-top:10px;font-size:19px;min-height:52px;max-width:none}
+.prizes{padding:16px 2%}
+.prize{flex-direction:column;gap:3px;text-align:center}
+.prize svg{height:41px;width:38px}
+.prize strong{font-size:15px}
+.prize small{font-size:12px}
+.panel{padding:22px 17px 27px}
+.choice{font-size:16px;gap:10px;padding:10px 11px;min-height:55px}
+#choices{gap:10px;margin:18px 0}
+.track{margin:10px 0 18px}
+.action,.main{padding:10px 15px;min-height:48px;font-size:16px;gap:7px}
+#next{min-width:134px}
+dialog{padding:20px}
+#extra{font-size:14px}
+}
+@media(max-width:360px){.tool svg.rules-icon{display:none}.logo{font-size:15px}.hero{padding-inline:12px}.desc{font-size:13px}.counter{font-size:14px}.link{font-size:14px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<svg class="sky" aria-hidden="true" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+<defs>
+<path id="ray" d="M0 -33V-78 M0 -93V-109 M14 -67L20 -94 M24 -111L25 -116"/>
+<g id="burst" stroke="#ffcf72" stroke-width="3" stroke-linecap="round">
+<use href="#ray" transform="rotate(0)"/><use href="#ray" transform="rotate(22.5)"/><use href="#ray" transform="rotate(45)"/><use href="#ray" transform="rotate(67.5)"/><use href="#ray" transform="rotate(90)"/><use href="#ray" transform="rotate(112.5)"/><use href="#ray" transform="rotate(135)"/><use href="#ray" transform="rotate(157.5)"/><use href="#ray" transform="rotate(180)"/><use href="#ray" transform="rotate(202.5)"/><use href="#ray" transform="rotate(225)"/><use href="#ray" transform="rotate(247.5)"/><use href="#ray" transform="rotate(270)"/><use href="#ray" transform="rotate(292.5)"/><use href="#ray" transform="rotate(315)"/><use href="#ray" transform="rotate(337.5)"/>
+</g>
+<path id="star" d="M0 -17 Q2 -2 13 0Q2 2 0 17Q-2 2 -13 0Q-2 -2 0 -17" fill="#ffdc72"/>
+<g id="lantern">
+<path d="M0 -300V113" stroke="#ffbe4c" stroke-width="3"/>
+<path d="M-8 114L-6 76H6L8 114Z" fill="#f78b31"/>
+<circle cy="73" r="7" fill="#ffdf6b"/>
+<rect x="-26" y="-58" width="52" height="116" rx="5" fill="#ffbe4c"/>
+<ellipse rx="71" ry="50" fill="#f9492b" stroke="#ffac40" stroke-width="3"/>
+<g stroke="#ffbb59" stroke-width="2" fill="none"><ellipse rx="48" ry="50"/><ellipse rx="21" ry="50"/></g>
+</g>
+</defs>
+<g opacity=".44"><use href="#burst" transform="translate(133 526) scale(1.25)"/><use href="#burst" transform="translate(1340 336) scale(1.55)"/><use href="#burst" transform="translate(978 -17) scale(.85)"/></g>
+<g opacity=".9"><use href="#lantern" transform="translate(95 144) rotate(9) scale(1.08)"/><use href="#lantern" transform="translate(1371 71) rotate(-8) scale(.93)"/></g>
+<use href="#star" transform="translate(72 63) scale(0.26)" opacity=".7"/><use href="#star" transform="translate(231 80) scale(0.6)" opacity=".7"/><use href="#star" transform="translate(390 131) scale(0.85)" opacity=".7"/><use href="#star" transform="translate(549 216) scale(0.44)" opacity=".7"/><use href="#star" transform="translate(708 335) scale(0.26)" opacity=".7"/><use href="#star" transform="translate(867 488) scale(0.6)" opacity=".7"/><use href="#star" transform="translate(1026 675) scale(0.85)" opacity=".7"/><use href="#star" transform="translate(1185 896) scale(0.44)" opacity=".7"/><use href="#star" transform="translate(1344 251) scale(0.26)" opacity=".7"/><use href="#star" transform="translate(63 540) scale(0.6)" opacity=".7"/><use href="#star" transform="translate(222 863) scale(0.85)" opacity=".7"/><use href="#star" transform="translate(381 320) scale(0.44)" opacity=".7"/><use href="#star" transform="translate(540 711) scale(0.26)" opacity=".7"/><use href="#star" transform="translate(699 236) scale(0.6)" opacity=".7"/><use href="#star" transform="translate(858 695) scale(0.85)" opacity=".7"/><use href="#star" transform="translate(1017 288) scale(0.44)" opacity=".7"/><use href="#star" transform="translate(1176 815) scale(0.26)" opacity=".7"/><use href="#star" transform="translate(1335 476) scale(0.6)" opacity=".7"/><use href="#star" transform="translate(54 171) scale(0.85)" opacity=".7"/><use href="#star" transform="translate(213 800) scale(0.44)" opacity=".7"/><use href="#star" transform="translate(372 563) scale(0.26)" opacity=".7"/><use href="#star" transform="translate(531 360) scale(0.6)" opacity=".7"/><use href="#star" transform="translate(690 191) scale(0.85)" opacity=".7"/><use href="#star" transform="translate(849 56) scale(0.44)" opacity=".7"/><use href="#star" transform="translate(1008 855) scale(0.26)" opacity=".7"/><use href="#star" transform="translate(1167 788) scale(0.6)" opacity=".7"/><use href="#star" transform="translate(1326 755) scale(0.85)" opacity=".7"/><use href="#star" transform="translate(45 756) scale(0.44)" opacity=".7"/><use href="#star" transform="translate(204 791) scale(0.26)" opacity=".7"/><use href="#star" transform="translate(363 860) scale(0.6)" opacity=".7"/><use href="#star" transform="translate(522 63) scale(0.85)" opacity=".7"/><use href="#star" transform="translate(681 200) scale(0.44)" opacity=".7"/><use href="#star" transform="translate(840 371) scale(0.26)" opacity=".7"/><use href="#star" transform="translate(999 576) scale(0.6)" opacity=".7"/><use href="#star" transform="translate(1158 815) scale(0.85)" opacity=".7"/><use href="#star" transform="translate(1317 188) scale(0.44)" opacity=".7"/><use href="#star" transform="translate(36 495) scale(0.26)" opacity=".7"/><use href="#star" transform="translate(195 836) scale(0.6)" opacity=".7"/><use href="#star" transform="translate(354 311) scale(0.85)" opacity=".7"/><use href="#star" transform="translate(513 720) scale(0.44)" opacity=".7"/><use href="#star" transform="translate(672 263) scale(0.26)" opacity=".7"/><use href="#star" transform="translate(831 740) scale(0.6)" opacity=".7"/><use href="#star" transform="translate(990 351) scale(0.85)" opacity=".7"/><use href="#star" transform="translate(1149 896) scale(0.44)" opacity=".7"/><use href="#star" transform="translate(1308 575) scale(0.26)" opacity=".7"/><use href="#star" transform="translate(27 288) scale(0.6)" opacity=".7"/><use href="#star" transform="translate(186 35) scale(0.85)" opacity=".7"/><use href="#star" transform="translate(345 716) scale(0.44)" opacity=".7"/><use href="#star" transform="translate(504 531) scale(0.26)" opacity=".7"/><use href="#star" transform="translate(663 380) scale(0.6)" opacity=".7"/><use href="#star" transform="translate(822 263) scale(0.85)" opacity=".7"/><use href="#star" transform="translate(981 180) scale(0.44)" opacity=".7"/><use href="#star" transform="translate(1140 131) scale(0.26)" opacity=".7"/><use href="#star" transform="translate(1299 116) scale(0.6)" opacity=".7"/><use href="#star" transform="translate(18 135) scale(0.85)" opacity=".7"/><use href="#star" transform="translate(177 188) scale(0.44)" opacity=".7"/>
+</svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12H21M13 4L21 12 13 20" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="gift" viewBox="0 0 40 40">
+<g stroke="#ffea9d" stroke-width="3" fill="none"><path d="M20 14C-3 11 17 -8 20 14C23 -8 43 11 20 14Z"/></g>
+<rect x="2" y="13" width="36" height="9" fill="#fff0b7" rx="3"/><path d="M5 24H35V34Q35 37 32 37H8Q5 37 5 34Z" fill="#ffd778"/><path d="M18 13H22V37H18Z" fill="#c52220"/>
+</symbol></defs></svg>
+<div class="wrap">
+<header>
+<div class="logo"><svg aria-hidden="true"><use href="#gift"/></svg>元旦有奖答题</div>
+<div class="tools">
+<button class="tool" id="sound" aria-label="开启音效" aria-pressed="false" title="开启音效">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9H7L12 5V19L7 15H3Z"/><path id="waves" d="M16 10L21 15M16 15L21 10"/></svg>
+</button>
+<button class="tool" id="rules"><svg class="rules-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8H16M8 12H16M8 16H13"/></svg>答题规则</button>
+</div>
+</header>
+<main>
+<section id="home">
+<div class="hero">
+<div class="intro">
+<div class="ribbon"><b>2027</b> · 新年特别篇</div>
+<h1>你有多懂<br><span>许师兄？<svg aria-hidden="true" viewBox="0 0 250 16"><path d="M1 13Q76 -6 246 5Q253 6 247 11Q113 5 8 16Z" fill="#ffb32b"/></svg></span></h1>
+<p class="desc"><b>20</b> 道正题 ＋ <b>1</b> 道附加题</p>
+</div>
+<svg class="cat" viewBox="0 0 460 420" role="img" aria-label="捧着福字红包、挥手拜年的招财猫">
+<defs>
+<linearGradient id="gold" x2=".3" y2="1"><stop stop-color="#fff7a6"/><stop offset=".45" stop-color="#ffcf3d"/><stop offset="1" stop-color="#f59319"/></linearGradient>
+<linearGradient id="fur" x2=".1" y2="1"><stop stop-color="#fff"/><stop offset=".76" stop-color="#fffaf0"/><stop offset="1" stop-color="#ffdda8"/></linearGradient>
+<linearGradient id="packet" x2="0" y2="1"><stop stop-color="#fd5535"/><stop offset="1" stop-color="#d51d1e"/></linearGradient>
+<radialGradient id="glow"><stop stop-color="#ffd761"/><stop offset="1" stop-color="#ffe8a1"/></radialGradient>
+<g id="coin" stroke="#bc5b14" stroke-width="2">
+<circle r="23" fill="#eb8915"/><circle cx="-3" cy="-3" r="22" fill="url(#gold)"/><circle cx="-3" cy="-3" r="16" fill="none" stroke="#e68b13"/>
+<rect x="-8" y="-8" width="10" height="10" rx="1" fill="#fff3b1"/>
+</g>
+</defs>
+<circle cx="226" cy="209" r="183" fill="url(#glow)"/>
+<circle cx="226" cy="209" r="173" fill="none" stroke="#fff5cf" stroke-width="2.5" stroke-dasharray="4 8"/>
+<g stroke-linecap="round" fill="none">
+<path d="M86 99l-20 -16m32 1l-5 -16M72 114l-19 -6M393 160l18 -16M399 178l27 -5" stroke="#e34422" stroke-width="7"/>
+<path d="M311 42q10 -21 17 -4t21 -9M51 284q-20 1 -12 11t-12 9M376 343q30 12 24 -7t21 -12" stroke="#ec4524" stroke-width="6"/>
+<path d="M197 37l-7 -17M30 214l-12 -8M426 248l11 -13M125 323l-15 -8" stroke="#ffad12" stroke-width="9"/>
+</g>
+<g stroke="#eda410" stroke-width="2"><use href="#star" transform="translate(51 158) scale(1.15)"/><use href="#star" transform="translate(400 82) scale(1.4)"/><use href="#star" transform="translate(110 38) scale(.8)"/><use href="#star" transform="translate(417 290)"/></g>
+<ellipse cx="235" cy="380" rx="162" ry="16" fill="#e9a126" opacity=".32"/>
+<g stroke="#55241b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+<path d="M288 355C369 377 427 288 378 259C353 246 328 278 354 297Q369 319 301 314Z" fill="#ff9a26"/>
+<path d="M359 304l20 -3M353 319l22 10" stroke="#bd5218" stroke-width="9"/>
+<path d="M190 238C129 226 129 178 102 150C82 128 45 140 46 176C46 237 74 290 129 308L163 299" fill="url(#fur)"/>
+<path d="M60 156l7 18M80 150l6 17M99 155l4 10" stroke-width="4"/>
+<path d="M63 194Q76 211 110 188L120 205Q91 233 67 217Z" fill="#ef4426" stroke-width="4"/>
+<path d="M138 214C106 246 98 317 121 353Q150 393 246 374Q323 386 345 351C365 306 344 242 311 212Z" fill="url(#fur)"/>
+<path d="M132 245Q115 276 118 305Q157 295 156 256Z" fill="#f59825" stroke="none"/>
+<path d="M143 199Q223 229 316 187L318 220Q224 274 134 229Z" fill="#e83323"/>
+<g transform="rotate(-6 220 148)">
+<path d="M117 111Q107 53 120 44Q136 34 191 74Q224 62 266 73Q313 37 332 45Q345 54 340 124C380 205 319 235 222 235C119 234 76 187 117 111Z" fill="url(#fur)"/>
+<path d="M121 111Q114 56 125 48Q138 42 187 76Q157 84 146 116Q128 125 113 139Z" fill="#ffa128" stroke="none"/>
+<path d="M130 99Q126 80 130 62Q144 65 161 81Z M295 82Q309 69 323 64Q327 79 323 101Z" fill="#ff9687" stroke="none"/>
+<path d="M195 74Q225 65 263 76Q253 109 233 111Q210 114 195 74" fill="#ffb334" stroke="none"/>
+<path d="M216 75l4 14M239 74l-2 16" stroke="#da681a" stroke-width="7"/>
+<g stroke="none" fill="#ffab91"><ellipse cx="149" cy="172" rx="23" ry="12"/><ellipse cx="305" cy="172" rx="23" ry="12"/></g>
+<path d="M151 151q16 -27 35 0M268 151q17 -27 33 0" fill="none" stroke-width="8"/>
+<path d="M204 178Q226 176 247 178Q244 202 227 202Q209 201 204 178Z" fill="#ff8279" stroke-width="4"/>
+<path d="M197 175Q211 185 226 170Q241 185 255 175" fill="#fff9ed"/>
+<path d="M220 162Q227 159 233 162L226 168Z" fill="#753629"/>
+<path d="M125 159l-26 -7M126 174l-29 4M132 187l-22 11M326 159l29 -8M325 175l30 4M320 189l24 10" fill="none" stroke-width="4"/>
+</g>
+<g transform="translate(226 246)"><circle r="20" fill="url(#gold)" stroke-width="4"/><path d="M-17 -6Q0 -11 17 -6M0 6v13" stroke-width="3.5" fill="none"/><circle cy="5" r="3"/></g>
+<path d="M92 353Q91 324 128 325Q159 326 160 363Q160 387 124 383Q85 384 92 353ZM288 358Q293 325 324 325Q362 324 359 363Q356 387 322 383Q284 385 288 358Z" fill="url(#fur)"/>
+<path d="M107 382l1 -12M124 383v-13M325 383v-13M340 381v-12" stroke-width="3.5"/>
+<g transform="rotate(-9 226 320)">
+<rect x="153" y="264" width="146" height="117" rx="11" fill="url(#packet)"/>
+<path d="M155 273Q229 338 297 273" fill="#f83820" stroke="#ffb544" stroke-width="4"/>
+<path d="M226 281L269 322L226 365L183 322Z" fill="url(#gold)" stroke="#ffe68c" stroke-width="3"/>
+<text x="226" y="338" text-anchor="middle" fill="#bd1918" stroke="#bd1918" stroke-width="1.5" font-size="44" font-weight="bold" font-family="KaiTi,STKaiti,serif">福</text>
+</g>
+<path d="M317 262C301 244 274 246 264 265C247 303 294 319 320 290" fill="url(#fur)"/>
+<path d="M265 268l13 4M263 282l12 3" stroke-width="3.5"/>
+</g>
+<use href="#coin" transform="translate(67 364) rotate(24) scale(.84)"/>
+<use href="#coin" transform="translate(384 373) rotate(-21)"/>
+<use href="#coin" transform="translate(361 109) rotate(32) scale(.72)"/>
+</svg>
+<button class="main" id="start"><span>开始答题</span><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+</div>
+<div class="prizes" id="prizes"></div>
+</section>
+<section class="panel" id="quiz" hidden>
+<div class="row">
+<div class="counter">第 <b id="number"></b> / 21 题</div>
+<button class="link" id="sheet"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>答题卡 <span id="count"></span></button>
+</div>
+<div class="track"><div id="bar"></div></div>
+<div id="extra" hidden>附加题 · 答对加 5 分，可跳过</div>
+<h2 id="prompt" tabindex="-1"></h2>
+<div id="choices" role="group" aria-labelledby="prompt"></div>
+<div class="row">
+<button class="action" id="prev">上一题</button>
+<button class="main" id="next"></button>
+</div>
+</section>
+<section class="panel" id="result" hidden>
+<svg viewBox="0 0 64 76" id="bigMedal" aria-hidden="true"></svg>
+<h2 id="award" tabindex="-1"></h2>
+<p class="score"><span id="total"></span> / 105 分</p>
+<div class="stats">
+<div>正题答对<b id="correct"></b></div>
+<div>正题得分<b id="base"></b></div>
+<div>附加题<b id="bonus"></b></div>
+</div>
+<div class="buttons"><button class="action" id="review" aria-expanded="false">查看答案</button>
+<button class="main" id="again">再答一次</button></div>
+<div id="details" hidden></div>
+</section>
+</main></div>
+<dialog id="dialog" aria-labelledby="heading"><div class="row"><h2 id="heading"></h2><button aria-label="关闭" id="close">×</button></div><div id="inside"></div></dialog>
+<div id="spark" aria-hidden="true"></div>
+<script>
+'use strict';
+const questions=[
+["许师兄的英文名字叫什么？",["jack","Jackie","Jackson","Jefferson"],"A"],
+["许师兄现目前的专业是什么？",["核科学与技术","核技术与应用","核能科学与技术","核工程"],"B"],
+["许师兄在2楼实验室曾经题过哪一句词？",["世界是我们的，做事要一起来","世界是我们的，做事要大家来","世界是我们的，也是你们的","世界是你们的，也是我们的"],"B"],
+["以下哪位同学最令人讨厌？",["晨晨","陈成","陈晨","陈诚"],"B"],
+["在今年9月份的招生宣传委托报告上，许师兄采用了什么形式进行报告？",["委托刘茂林代为报告","线上直播报告","线上录播报告","线下报告"],"C"],
+["本次答题网页发布前，许师兄的 GitHub 里有几个公开仓库？",["一个","两个","三个","四个"],"C"],
+["许师兄的偶像崇拜是？",["ikun","iyau","indio","时代少年团"],"B"],
+["以下哪个课题许师兄回到大二最可能选择？",["蜗牛球","Y 形摆","看见声音","光盘光谱仪"],"D"],
+["许师兄最喜欢说的 dirty words 是？",["mmp","mlgb","tmd","许师兄是文明人，不说 dirty words"],"C"],
+["下列校内外小吃中，本科阶段许最可能选择？",["福鼎肉片","手抓饼","土豆泥","锅盔凉粉"],"A"],
+["下列白土坝餐馆当中，本科阶段许最可能选择？",["龙凤瓦罐煨汤","山里鹅","京都府涮羊肉","王宝器麻椒鱼"],"D"],
+["对于文案排版问题中的图片摆放问题，许师兄最倡导大家？",["先插入表格，再插入图片，最后再把表格删了","直接word插入图片","找个师弟师妹帮你排","LaTeX+AI 暴力解决"],"D"],
+["本科阶段,许书法作品中最常临摹的书法风格是？",["圆润丰满","清雅隽永","刀劈斧砸","鬼画桃符"],"B"],
+["以下哪句推文评论最可能符合许的风格？",["非常努力的师妹！","榜样力量，值得学习。","你怎么不提提你师兄？","日不隆怂猫钻灶孔。"],"C"],
+["在 KTV 你觉得哪首歌他最可能点？",["雨爱","青花瓷","月亮代表我的心","大东北是我的家乡"],"C"],
+["许师兄在 CUPT 工作期间代表工作是？",["量子调光器","量子指纹","跳舞的弹簧","液滴显微镜"],"D"],
+["曾经在哪座城市比赛时，许师兄差点泪洒当场？",["云南昆明","四川南充","内蒙古呼和浩特","陕西西安"],"C"],
+["2026年初寒假朋辈分享会，受许师兄邀请的特邀嘉宾来自哪所大学？",["美国哥伦比亚大学","四川师范大学","西北工业大学","电子科技大学"],"B"],
+["以下哪种行为最没有技术含量？",["为学科教学表演赛课精雕细琢课程 PPT","水文章各种掺杂包括鸟粪的材料掺杂","花了2000块钱买了一大堆部件，号称自研的国赛作品","数值分析加各种算法得出的天文结论"],"C"],
+["以下哪个奖项最具有含金量？",["数学建模省3","数学竞赛省一","物理大创国一","信息素养省二"],"A"],
+["以下哪句话是我在给宝宝的统计力学一书的前言中说过的？",["机会都是争取来的，不争取就没有机会。","选择远远大于努力。","人的精力是有限的，应该专注于一件事。","不要轻率地在自己不了解的领域给出方向性的建议。"],"D"]
+];
+const tiers=[
+  {name:"一等奖",min:85,border:"#c46a08",fill:"#ffca39",light:"#fff08d",ribbon:"#e83822"},
+  {name:"二等奖",min:60,border:"#687994",fill:"#d1dded",light:"#f6fbff",ribbon:"#5180c3"},
+  {name:"三等奖",min:0,border:"#a84c28",fill:"#f69b60",light:"#ffda9a",ribbon:"#b74d29"}
+];
+const $=id=>document.getElementById(id);
+const letters="ABCD", key="xuxiong-quiz-2027-v1";
+let answers=Array(21).fill(null), index=0, finished=false, sound=false, audio;
+function medal(n){
+  const {border,fill,light,ribbon}=tiers[n];
+  return '<path fill="'+ribbon+'" d="M15 36L4 70L17 66L24 76L32 51L40 76L47 66L60 70L49 36Z"/>'+
+  '<circle cx="32" cy="30" r="28" fill="'+fill+'" stroke="'+border+'" stroke-width="2"/>'+
+  '<path d="M7 33A25 25 0 0 1 56 23L16 50Q8 44 7 33" fill="'+light+'"/>'+
+  '<circle cx="32" cy="30" r="21" stroke="'+border+'" stroke-width="1.8" fill="none"/>'+
+  '<text x="32" y="41" font-family="Arial" font-size="32" text-anchor="middle" fill="'+border+'" font-weight="900">'+(n+1)+'</text>';
+}
+$('prizes').innerHTML=tiers.map((t,i)=>'<div class="prize"><svg aria-hidden="true" viewBox="0 0 64 76">'+medal(i)+'</svg><div><strong>'+t.name+'</strong><small>'+t.min+'–'+(i?tiers[i-1].min-1:105)+' 分</small></div></div>').join('');
+function beep(freq=600){
+  if(!sound)return;
+  try{
+    audio??=new AudioContext();
+    if(audio.state==='suspended')audio.resume();
+    const osc=audio.createOscillator(), gain=audio.createGain();
+    osc.frequency.value=freq;
+    gain.gain.setValueAtTime(.085,audio.currentTime);
+    gain.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+.16);
+    osc.connect(gain).connect(audio.destination);osc.start();osc.stop(audio.currentTime+.17);
+  }catch{}
+}
+$('sound').onclick=()=>{
+  sound=!sound;
+  $('sound').setAttribute('aria-pressed',sound);
+  $('sound').title=sound?'关闭音效':'开启音效';
+  $('sound').setAttribute('aria-label',$('sound').title);
+  $('waves').setAttribute('d',sound?'M16 9Q19 12 16 15M19 6Q25 12 19 18':'M16 10L21 15M16 15L21 10');
+  beep();
+};
+function modal(title,html){
+  $('heading').textContent=title;
+  $('inside').innerHTML=html;
+  if(!$('dialog').open)$('dialog').showModal();
+}
+$('close').onclick=()=>$('dialog').close();
+$('rules').onclick=()=>modal('答题规则','<p>前 20 题为单选题，每题 5 分，满分 100 分。提交前可以通过答题卡返回修改。</p><p>第 21 题为附加题，答对加 5 分，答错或跳过不扣分。按总分评奖，最高 105 分。</p><div class="prizes">'+$('prizes').innerHTML+'</div><p>成绩只在本机显示，领奖时可出示成绩页。</p>');
+function save(){
+  try{localStorage.setItem(key,JSON.stringify({answers,index,finished}))}catch{}
+}
+function show(page){
+  for(const name of ['home','quiz','result'])$(name).hidden=page!==name;
+  window.scrollTo(0,0);
+}
+function update(){
+  const done=answers.filter(Boolean).length;
+  $('count').textContent=done+'/21';
+  $('bar').style.width=done/21*100+'%';
+  [...$('choices').children].forEach((el,i)=>el.setAttribute('aria-pressed',answers[index]===letters[i]));
+  $('next').textContent=index===20?(answers[20]?'提交答卷':'跳过并交卷'):'下一题 →';
+  $('next').disabled=index<20&&!answers[index];
+  save();
+}
+function question(i){
+  index=i;show('quiz');
+  $('number').textContent=String(i+1).padStart(2,'0');
+  $('extra').hidden=i!==20;
+  $('prompt').textContent=questions[i][0];
+  $('prev').disabled=i===0;
+  $('choices').replaceChildren();
+  questions[i][1].forEach((option,j)=>{
+    const button=document.createElement('button');
+    button.className='choice';
+    button.innerHTML='<b>'+letters[j]+'</b>';
+    button.append(document.createTextNode(option));
+    button.onclick=()=>{answers[i]=letters[j];beep();update()};
+    $('choices').append(button);
+  });
+  update();$('prompt').focus({preventScroll:true});
+}
+$('start').onclick=()=>{beep();question(index)};
+$('prev').onclick=()=>question(index-1);
+$('next').onclick=()=>index===20?confirmSubmit():question(index+1);
+$('sheet').onclick=()=>{
+  modal('答题卡','<p>红色表示已答，点击题号可跳转。第 21 题可选答。</p><div class="grid"></div>');
+  answers.forEach((a,i)=>{
+    const btn=document.createElement('button');
+    btn.className='num'+(a?' done':'')+(i===index?' current':'');
+    btn.textContent=i+1;
+    btn.setAttribute('aria-label','第'+(i+1)+'题，'+(a?'已选'+a:'未答'));
+    btn.onclick=()=>{$('dialog').close();question(i)};
+    $('inside').querySelector('.grid').append(btn);
+  });
+};
+function confirmSubmit(){
+  const missing=answers.slice(0,20).indexOf(null);
+  if(missing!==-1){
+    modal('还有正题未答','<p>请先完成全部 20 道正题。已经选好的答案会保留。</p><button class="main" id="jump">去答第 '+(missing+1)+' 题</button>');
+    $('jump').onclick=()=>{$('dialog').close();question(missing)};
+    return;
+  }
+  modal('确认交卷？','<p>20 道正题已完成，'+(answers[20]?'附加题已选 '+answers[20]:'本次将跳过附加题')+'。交卷后就能看到成绩和奖项。</p><div class="buttons"><button class="action" id="back">返回检查</button><button class="main" id="submit">确认交卷</button></div>');
+  $('back').onclick=()=>$('dialog').close();
+  $('submit').onclick=()=>{$('dialog').close();finished=true;save();results();beep(880);celebrate()};
+}
+
+function score(a){
+  const correct=questions.slice(0,20).filter((q,i)=>a[i]===q[2]).length;
+  const bonus=a[20]===questions[20][2]?5:0;
+  const total=correct*5+bonus;
+  return {correct,bonus,total,rank:tiers.findIndex(t=>total>=t.min)};
+}
+function results(){
+  const {correct,bonus,total,rank}=score(answers);
+  $('bigMedal').innerHTML=medal(rank);
+  $('award').textContent='恭喜获得'+tiers[rank].name+'！';
+  $('total').textContent=total;
+  $('correct').textContent=correct+' / 20';
+  $('base').textContent=correct*5+' 分';
+  $('bonus').textContent=answers[20]?'+'+bonus+' 分':'已跳过';
+  $('details').hidden=true;
+  $('review').textContent='查看答案';
+  $('review').setAttribute('aria-expanded','false');
+  show('result');
+}
+$('review').onclick=()=>{
+  const details=$('details');
+  details.hidden=!details.hidden;
+  $('review').setAttribute('aria-expanded',!details.hidden);
+  $('review').textContent=details.hidden?'查看答案':'收起答案';
+  if(details.hidden){window.scrollTo(0,0);return}
+  details.replaceChildren();
+  questions.forEach(([title,options,correct],i)=>{
+    const article=document.createElement('article');
+    const add=(tag,text,cls='')=>{
+      const el=document.createElement(tag);el.textContent=text;el.className=cls;article.append(el);
+    };
+    const response=a=>a+' · '+options[letters.indexOf(a)];
+    add('h3',(i+1)+(i===20?'（附加题）':'. ')+title);
+    if(answers[i]!==correct)add('p',answers[i]?'你的选择　'+response(answers[i]):'已跳过','bad');
+    add('p',(answers[i]===correct?'答对了　':'正确答案　')+response(correct),'good');
+    details.append(article);
+  });
+  $('review').scrollIntoView({block:'start'});
+};
+$('again').onclick=()=>{finished=false;answers.fill(null);question(0)};
+function celebrate(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches||!Element.prototype.animate)return;
+  for(let i=0;i<65;i++){
+    const el=document.createElement('i');
+    el.style.left=Math.random()*100+'%';
+    el.style.background=['#ffa516','#ffe670','#ed5532','#ffc5a0'][i%4];
+    $('spark').append(el);
+    el.animate([{transform:'rotate(0deg)'},{transform:'translate('+(Math.random()*200-100)+'px,110vh) rotate(660deg)'}],
+    {duration:1500+Math.random()*1300,delay:Math.random()*440}).onfinish=()=>el.remove();
+  }
+}
+document.addEventListener('keydown',event=>{
+  if($('quiz').hidden||$('dialog').open||event.altKey||event.metaKey||event.ctrlKey||event.repeat)return;
+  const n=letters.indexOf(event.key.toUpperCase());
+  if(n>=0)$('choices').children[n].click();
+  if(event.key==='ArrowLeft')$('prev').click();
+  if(event.key==='ArrowRight')$('next').click();
+});
+try{
+  const data=JSON.parse(localStorage.getItem(key));
+  if(data&&Array.isArray(data.answers)&&data.answers.length===21&&data.answers.every(a=>[null,...letters].includes(a))
+    &&Number.isInteger(data.index)&&data.index>=0&&data.index<=20){
+    answers=data.answers;index=data.index;finished=data.finished===true&&answers.slice(0,20).every(Boolean);
+    if(finished)results();
+    else if(answers.some(Boolean))$('start').firstElementChild.textContent='继续答题';
+  }
+}catch{}
+</script>
+</body>
+</html>
