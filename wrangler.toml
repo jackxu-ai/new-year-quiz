@@ -5,4 +5,4 @@ compatibility_date = "2026-12-31"
 [[d1_databases]]
 binding = "DB"
 database_name = "new-year-quiz"
-database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+database_id = "beb1a01c-b582-40d5-83a7-eb82a0759a1b"
