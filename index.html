@@ -94,10 +94,22 @@ dialog h2{font-size:22px}
 .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
 .num{border-radius:11px;background:#f9e5c4;min-height:42px}
 .num.current{outline:2px solid #8b4132;outline-offset:2px}
-#details{margin-top:22px;text-align:left}
-#details article{border-top:1px dashed #e4bd89;padding:18px 0}
-#details h3{font-size:17px;margin-bottom:6px}
-.good{color:#16704a}.bad{color:#ae201b}
+#registration{margin-top:22px;text-align:left}
+#registration label{display:block;font-weight:800;color:#713b31;margin-bottom:8px}
+.register-row{display:flex;gap:10px}
+#participantName{min-width:0;flex:1;border:2px solid #e9c99e;border-radius:13px;padding:12px 14px;background:#fffdf7;color:var(--ink);font:inherit}
+#participantName:focus{outline:3px solid #137da1;outline-offset:2px}
+#register{min-height:48px;padding:8px 16px;font-size:15px;white-space:nowrap}
+#registerStatus{margin-top:8px;font-size:14px;color:#a7221e;min-height:1.4em}
+#registeredName{margin-top:14px;color:#28734d;font-weight:800}
+#rankline{margin:14px auto 18px;color:#8f3730;font-weight:800;font-size:18px}
+#leaderboard{margin:20px auto 0;max-width:540px;text-align:left;border-top:1px dashed var(--rim);padding-top:16px}
+#leaderboard h3{text-align:center;margin-bottom:10px}
+.leader-row{display:flex;justify-content:space-between;gap:12px;padding:7px 10px;border-radius:9px}
+.leader-row:nth-child(even){background:#ffefd3}
+.leader-row.me{background:#ffe0b2;color:#9e2118;font-weight:900}
+.leader-row span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+@media(max-width:420px){.register-row{flex-direction:column}#register{width:100%}}
 #spark{pointer-events:none;position:fixed;inset:0;overflow:hidden}
 #spark i{position:absolute;top:-18px;width:9px;height:14px}
 @media(max-width:800px){
@@ -247,7 +259,16 @@ dialog{padding:20px}
 <use href="#coin" transform="translate(384 373) rotate(-21)"/>
 <use href="#coin" transform="translate(361 109) rotate(32) scale(.72)"/>
 </svg>
-<button class="main" id="start"><span>开始答题</span><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+<div id="registration">
+<label for="participantName">答题前请先登记姓名（登记成功后不可修改）</label>
+<div class="register-row">
+<input id="participantName" type="text" maxlength="16" autocomplete="name" placeholder="请输入姓名">
+<button class="main" id="register" type="button">确认姓名</button>
+</div>
+<p id="registerStatus" role="status" aria-live="polite"></p>
+</div>
+<p id="registeredName" hidden></p>
+<button class="main" id="start" disabled><span>开始答题</span><svg aria-hidden="true"><use href="#arrow"/></svg></button>
 </div>
 <div class="prizes" id="prizes"></div>
 </section>
@@ -274,9 +295,8 @@ dialog{padding:20px}
 <div>正题得分<b id="base"></b></div>
 <div>附加题<b id="bonus"></b></div>
 </div>
-<div class="buttons"><button class="action" id="review" aria-expanded="false">查看答案</button>
-<button class="main" id="again">再答一次</button></div>
-<div id="details" hidden></div>
+<p id="rankline">正在查询实时排名…</p>
+<div id="leaderboard" aria-live="polite"></div>
 </section>
 </main></div>
 <dialog id="dialog" aria-labelledby="heading"><div class="row"><h2 id="heading"></h2><button aria-label="关闭" id="close">×</button></div><div id="inside"></div></dialog>
@@ -313,7 +333,9 @@ const tiers=[
 ];
 const $=id=>document.getElementById(id);
 const letters="ABCD", key="xuxiong-quiz-2027-v1";
-let answers=Array(21).fill(null), index=0, finished=false, sound=false, audio;
+const participantKey="xuxiong-quiz-participant-2027-v1";
+const API="https://new-year-quiz-api.philc5452.workers.dev";
+let answers=Array(21).fill(null), index=0, finished=false, sound=false, audio, participant=null;
 function medal(n){
   const {border,fill,light,ribbon}=tiers[n];
   return '<path fill="'+ribbon+'" d="M15 36L4 70L17 66L24 76L32 51L40 76L47 66L60 70L49 36Z"/>'+
@@ -383,7 +405,44 @@ function question(i){
   });
   update();$('prompt').focus({preventScroll:true});
 }
-$('start').onclick=()=>{beep();question(index)};
+function setRegisteredParticipant(p){
+  participant=p;
+  $('registration').hidden=true;
+  $('registeredName').hidden=false;
+  $('registeredName').textContent='参赛姓名：'+p.name+'（已锁定，不能修改）';
+  $('start').disabled=false;
+  $('start').firstElementChild.textContent=finished?'查看成绩':(answers.some(Boolean)?'继续答题':'开始答题');
+}
+$('register').onclick=async()=>{
+  if(participant)return;
+  const name=$('participantName').value.normalize('NFKC').trim().replace(/\\s+/g,' ');
+  if(!name){$('registerStatus').textContent='请先输入姓名。';return}
+  if([...name].length>16){$('registerStatus').textContent='姓名不能超过 16 个字符。';return}
+  const button=$('register');
+  button.disabled=true;button.textContent='登记中…';
+  const participantId=crypto.randomUUID();
+  try{
+    const response=await fetch(API+'/api/register',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({participantId,name})
+    });
+    const data=await response.json();
+    if(!response.ok)throw new Error(data.error||'姓名登记失败');
+    participant={participantId:data.participantId,name:data.name};
+    localStorage.setItem(participantKey,JSON.stringify(participant));
+    $('registerStatus').textContent='姓名登记成功。';
+    setRegisteredParticipant(participant);
+  }catch(error){
+    $('registerStatus').textContent=error.message||'登记失败，请检查网络后重试。';
+    button.disabled=false;button.textContent='确认姓名';
+  }
+};
+$('start').onclick=()=>{
+  if(!participant){$('registerStatus').textContent='请先完成姓名登记。';return}
+  beep();
+  if(finished){results();return}
+  question(index);
+};
 $('prev').onclick=()=>question(index-1);
 $('next').onclick=()=>index===20?confirmSubmit():question(index+1);
 $('sheet').onclick=()=>{
@@ -406,7 +465,7 @@ function confirmSubmit(){
   }
   modal('确认交卷？','<p>20 道正题已完成，'+(answers[20]?'附加题已选 '+answers[20]:'本次将跳过附加题')+'。交卷后就能看到成绩和奖项。</p><div class="buttons"><button class="action" id="back">返回检查</button><button class="main" id="submit">确认交卷</button></div>');
   $('back').onclick=()=>$('dialog').close();
-  $('submit').onclick=()=>{$('dialog').close();finished=true;save();results();beep(880);celebrate()};
+  $('submit').onclick=()=>{$('dialog').close();submitScore()};
 }
 
 function score(a){
@@ -415,7 +474,36 @@ function score(a){
   const total=correct*5+bonus;
   return {correct,bonus,total,rank:tiers.findIndex(t=>total>=t.min)};
 }
-function results(){
+async function loadLeaderboard(){
+  const host=$('leaderboard');
+  try{
+    const response=await fetch(API+'/api/leaderboard',{cache:'no-store'});
+    if(!response.ok)throw new Error('排行榜暂时不可用');
+    const data=await response.json();
+    const entries=data.entries||[];
+    const mine=entries.findIndex(item=>item.participantId===participant?.participantId);
+    $('rankline').textContent=mine>=0
+      ?'当前排名：第 '+(mine+1)+' 名 / 共 '+data.total+' 人'
+      :'本次成绩已提交；当前排行榜共 '+data.total+' 人';
+    host.replaceChildren();
+    const heading=document.createElement('h3');
+    heading.textContent='实时排行榜 · '+data.total+' 人';
+    host.append(heading);
+    entries.slice(0,10).forEach((entry,i)=>{
+      const row=document.createElement('div');
+      row.className='leader-row'+(entry.participantId===participant?.participantId?' me':'');
+      const left=document.createElement('span');
+      left.textContent=(i+1)+'. '+entry.name;
+      const right=document.createElement('span');
+      right.textContent=entry.score+' 分';
+      row.append(left,right);host.append(row);
+    });
+  }catch(error){
+    $('rankline').textContent='成绩已提交，排行榜暂时无法加载。';
+    host.textContent='请稍后刷新页面查看排名。';
+  }
+}
+async function results(){
   const {correct,bonus,total,rank}=score(answers);
   $('bigMedal').innerHTML=medal(rank);
   $('award').textContent='恭喜获得'+tiers[rank].name+'！';
@@ -423,31 +511,30 @@ function results(){
   $('correct').textContent=correct+' / 20';
   $('base').textContent=correct*5+' 分';
   $('bonus').textContent=answers[20]?'+'+bonus+' 分':'已跳过';
-  $('details').hidden=true;
-  $('review').textContent='查看答案';
-  $('review').setAttribute('aria-expanded','false');
   show('result');
+  await loadLeaderboard();
 }
-$('review').onclick=()=>{
-  const details=$('details');
-  details.hidden=!details.hidden;
-  $('review').setAttribute('aria-expanded',!details.hidden);
-  $('review').textContent=details.hidden?'查看答案':'收起答案';
-  if(details.hidden){window.scrollTo(0,0);return}
-  details.replaceChildren();
-  questions.forEach(([title,options,correct],i)=>{
-    const article=document.createElement('article');
-    const add=(tag,text,cls='')=>{
-      const el=document.createElement(tag);el.textContent=text;el.className=cls;article.append(el);
-    };
-    const response=a=>a+' · '+options[letters.indexOf(a)];
-    add('h3',(i+1)+(i===20?'（附加题）':'. ')+title);
-    if(answers[i]!==correct)add('p',answers[i]?'你的选择　'+response(answers[i]):'已跳过','bad');
-    add('p',(answers[i]===correct?'答对了　':'正确答案　')+response(correct),'good');
-    details.append(article);
-  });
-  $('review').scrollIntoView({block:'start'});
-};
+async function submitScore(){
+  const {correct,bonus,total}=score(answers);
+  const button=$('next');
+  button.disabled=true;
+  try{
+    const response=await fetch(API+'/api/submit',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        participantId:participant.participantId,
+        name:participant.name,score:total,correct,bonus
+      })
+    });
+    const data=await response.json();
+    if(!response.ok)throw new Error(data.error||'成绩提交失败');
+    finished=true;save();await results();beep(880);celebrate();
+  }catch(error){
+    modal('提交未成功','<p>'+String(error.message||'请检查网络后重试。').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</p><p>你的答题记录仍保留，可以关闭提示后重新提交。</p>');
+  }finally{
+    button.disabled=false;
+  }
+}
 $('again').onclick=()=>{finished=false;answers.fill(null);question(0)};
 function celebrate(){
   if(matchMedia('(prefers-reduced-motion: reduce)').matches||!Element.prototype.animate)return;
@@ -468,11 +555,18 @@ document.addEventListener('keydown',event=>{
   if(event.key==='ArrowRight')$('next').click();
 });
 try{
+  const savedParticipant=JSON.parse(localStorage.getItem(participantKey));
+  if(savedParticipant&&savedParticipant.participantId&&savedParticipant.name){
+    participant=savedParticipant;
+    setRegisteredParticipant(participant);
+  }
+}catch{}
+try{
   const data=JSON.parse(localStorage.getItem(key));
   if(data&&Array.isArray(data.answers)&&data.answers.length===21&&data.answers.every(a=>[null,...letters].includes(a))
     &&Number.isInteger(data.index)&&data.index>=0&&data.index<=20){
     answers=data.answers;index=data.index;finished=data.finished===true&&answers.slice(0,20).every(Boolean);
-    if(finished)results();
+    if(finished&&participant)results();
     else if(answers.some(Boolean))$('start').firstElementChild.textContent='继续答题';
   }
 }catch{}
