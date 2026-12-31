@@ -338,7 +338,7 @@ function renderLeaderboard(data){
 }
 function escapeHtml(value){return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 async function submitScore(result){
-  if(!apiReady()) return false;
+  if(!apiReady()) throw new Error('后端尚未配置：请先部署 Cloudflare Worker 并设置 API 地址');
   const response=await fetch(API_BASE+'/api/submit',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({participantId,name:participantName,score:result.total,correct:result.correct,bonus:result.bonus,submittedAt:new Date().toISOString()})});
   if(!response.ok) throw new Error('成绩上传失败，请稍后重试');
   return true;
