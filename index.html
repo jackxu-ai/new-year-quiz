@@ -46,6 +46,11 @@ h1 svg{width:85%;height:16%;position:absolute;left:0;bottom:-11%}
 .main:hover:not(:disabled){background:#f03b29;transform:translateY(-1px)}
 .action{color:#8f3730;background:#ffefd3;border:1px solid #f0c699}
 .action:hover:not(:disabled){background:#ffe3b5}
+#pagesInvite{width:100%;max-width:316px;margin:20px 0 0}
+#pagesInvite p{font-size:14px;color:var(--muted);line-height:1.6;margin-top:16px}
+#pagesInvite a.main{text-decoration:none;font-weight:800;font-size:20px;min-height:60px}
+#continueTest{display:block;font-size:15px;font-weight:700;margin-top:10px;color:var(--red)}
+@media(max-width:640px){#pagesInvite{max-width:none;text-align:center;margin-top:10px}#pagesInvite a.main{font-size:18px;min-height:52px}}
 #start{max-width:316px;width:100%;min-height:63px;font-size:22px;letter-spacing:2px;gap:24px;margin-top:27px}
 .prizes{border-top:2px dashed var(--rim);display:grid;grid-template-columns:repeat(3,1fr);padding:26px 4%;background:#ffefcc}
 .prize{gap:14px;justify-content:center;line-height:1.5}
@@ -273,6 +278,11 @@ dialog{padding:20px}
 <use href="#coin" transform="translate(384 373) rotate(-21)"/>
 <use href="#coin" transform="translate(361 109) rotate(32) scale(.72)"/>
 </svg>
+<div id="pagesInvite" hidden>
+  <a class="main" id="openTest" referrerpolicy="no-referrer" href="https://sleepy-salamander-d3dj3gb600325f-1453051101.tcloudbaseapp.com/quiz2027/index.html">进入腾讯云测试版</a>
+  <p>仅供开发测试，首次访问会显示提示。</p>
+  <a id="continueTest" hidden referrerpolicy="no-referrer">带上未交卷的选项继续测试</a>
+</div>
 <div id="registration">
 <label for="participantName">参赛姓名（登记后不可修改）</label>
 <div class="profile">
@@ -638,6 +648,27 @@ document.addEventListener('keydown',event=>{
   if(event.key==='ArrowLeft')$('prev').click();
   if(event.key==='ArrowRight')$('next').click();
 });
+// CloudBase trial accepts the hosted origin, not cross-origin requests from Pages.
+if (location.hostname === 'jackxu-ai.github.io') {
+  $('registration').hidden=true;
+  $('start').hidden=true;
+  $('pagesInvite').hidden=false;
+  const leaderboard=document.querySelector('#home .ranklink');
+  leaderboard.href=new URL('leaderboard.html',$('openTest').href).href;
+  leaderboard.referrerPolicy='no-referrer';
+  leaderboard.textContent='查看测试版实时排行榜';
+  try {
+    const previous=JSON.parse(localStorage.getItem(key));
+    if (previous && !previous.finished && Array.isArray(previous.answers) &&
+        previous.answers.length===21 && previous.answers.some(Boolean) &&
+        previous.answers.every(a=>[null,...letters].includes(a))) {
+      // Only transfer option letters on an explicit click. No identity or receipt.
+      const link=$('continueTest');
+      link.href=$('openTest').href+'#resume='+previous.answers.map(a=>a||'-').join('');
+      link.hidden=false;
+    }
+  } catch {}
+} else {
 if(location.hash.startsWith('#resume=')){
   const packed=location.hash.slice(8);
   history.replaceState(null,'',location.pathname);
@@ -666,6 +697,7 @@ try{
     else if(answers.some(Boolean))$('start').firstElementChild.textContent='继续答题';
   }
 }catch{}
+}
 </script>
 </body>
 </html>

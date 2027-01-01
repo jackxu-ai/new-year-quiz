@@ -24,10 +24,20 @@ h1{font-size:clamp(30px,6vw,48px);margin:8px 0;color:#8e211b;text-shadow:0 2px #
 table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:13px 16px;border-bottom:1px solid #f2e7d3}th{font-size:12px;color:var(--muted);font-weight:700;background:#fffaf0}td{font-size:14px}td.score{text-align:right;font-weight:900;color:var(--red);font-variant-numeric:tabular-nums}th:last-child{text-align:right}.rank{font-weight:900;color:#9a6a25;width:58px}.name{font-weight:750;overflow-wrap:anywhere}
 .empty{text-align:center;color:var(--muted);padding:36px 12px}.foot{text-align:center;color:var(--muted);font-size:12px;margin-top:18px}
 @media(max-width:560px){main{width:calc(100% - 18px);padding-top:18px}.summary,.podium{gap:7px}.stat{padding:13px 4px}.place{padding:13px 5px}.place.first{padding-top:19px}th,td{padding:11px 9px}.board-head{padding:15px}.hide-mobile{display:none}}
+#pagesBoard{text-align:center;padding:32px 18px;max-width:520px;margin:10px auto}
+#pagesBoard .open{display:inline-block;padding:14px 28px;background:#b1291b;color:white;font-weight:800;border-radius:14px;text-decoration:none}
+#pagesBoard p{font-size:15px;color:#775344;line-height:1.7;margin:20px auto}
+#pagesBoard a:last-child{color:var(--red)}
 </style>
 </head>
 <body><main>
 <header><div class="eyebrow">2027 · NEW YEAR QUIZ</div><h1>🏆 实时排行榜</h1><p class="sub">每一份努力，都值得被看见</p></header>
+<section class="board" id="pagesBoard" hidden>
+<a class="open" referrerpolicy="no-referrer" href="https://sleepy-salamander-d3dj3gb600325f-1453051101.tcloudbaseapp.com/quiz2027/leaderboard.html">打开腾讯云测试榜</a>
+<p>仅供开发测试，榜单每 5 秒更新一次。<br>首次打开时，腾讯云会显示访问提示。</p>
+<a href="./">返回答题首页</a>
+</section>
+<div id="liveBoard">
 <div class="toolbar"><span class="status" id="status" role="status">正在连接排行榜…</span><button id="refresh">↻ 立即刷新</button></div>
 <section class="summary">
 <div class="stat"><small>参赛人数</small><strong id="total">—</strong></div>
@@ -44,7 +54,7 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:13px 16p
 <div id="empty" class="empty" hidden>暂时还没有人提交成绩，期待第一位登榜者！</div>
 </section>
 <div class="foot">每 5 秒自动更新 · <a href="./" style="color:inherit">返回答题首页</a></div>
-</main>
+</div></main>
 <script src="./quiz-api.js"></script>
 <script>
 'use strict';
@@ -78,6 +88,12 @@ async function refresh(){
   $('status').style.color='#a52b20';
  }finally{$('refresh').disabled=false}
 }
+if(location.hostname==='jackxu-ai.github.io'){
+  $('liveBoard').hidden=true;
+  $('pagesBoard').hidden=false;
+}else{
 $('refresh').addEventListener('click',refresh);
 refresh();setInterval(refresh,5000);
-document.addEventListener("visibilitychange",refresh);</script></body></html>
+document.addEventListener("visibilitychange",refresh);
+}
+</script></body></html>
