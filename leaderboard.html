@@ -45,26 +45,29 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:13px 16p
 </section>
 <div class="foot">每 5 秒自动更新 · <a href="./" style="color:inherit">返回答题首页</a></div>
 </main>
+<script src="./quiz-api.js"></script>
 <script>
 'use strict';
-const API='https://new-year-quiz-api.philc5452.workers.dev/api/leaderboard';
+function face(entry){
+ const data=entry.avatar;
+ return quizPhoto(data)?'<img alt="" width="32" height="32" style="border-radius:50%;vertical-align:middle;margin-right:7px" src="'+data+'">':'';
+}
 const $=id=>document.getElementById(id);
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function podium(entries){
  const slots=[entries[1],entries[0],entries[2]],medals=['🥈','🥇','🥉'],labels=['第二名','第一名','第三名'];
- $('podium').innerHTML=slots.map((p,i)=>'<div class="place '+(i===1?'first':'')+'"><div class="medal">'+medals[i]+'</div><small>'+labels[i]+'</small><b>'+ (p?esc(p.name):'虚位以待')+'</b><span>'+(p?Number(p.score)+' 分':'—')+'</span></div>').join('');
+ $('podium').innerHTML=slots.map((p,i)=>'<div class="place '+(i===1?'first':'')+'"><div class="medal">'+(p?['🥇','🥈','🥉'][p.rank-1]||medals[i]:medals[i])+'</div><small>'+(p?'第 '+p.rank+' 名':labels[i])+'</small><b>'+ (p?face(p)+esc(p.name):'虚位以待')+'</b><span>'+(p?Number(p.score)+' 分':'—')+'</span></div>').join('');
 }
 async function refresh(){
+  if(document.hidden||$('refresh').disabled)return;
  $('refresh').disabled=true;
  try{
-  const response=await fetch(API,{cache:'no-store'});
-  if(!response.ok)throw new Error('排行榜接口返回 '+response.status);
-  const data=await response.json(),entries=data.entries||[];
+  const data=await quizAPI('leaderboard'),entries=data.entries||[];
   $('total').textContent=data.total??entries.length;
   $('submitted').textContent=entries.length;
   $('highest').textContent=entries.length?Math.max(...entries.map(x=>Number(x.score)||0))+' 分':'—';
   podium(entries);
-  $('rows').innerHTML=entries.length?entries.map((p,i)=>'<tr><td class="rank">'+(i+1)+'</td><td class="name">'+esc(p.name)+'</td><td class="hide-mobile">'+esc(p.correct??'—')+'</td><td class="score">'+esc(p.score)+' 分</td></tr>').join(''):'';
+  $('rows').innerHTML=entries.length?entries.map((p,i)=>'<tr><td class="rank">'+(p.rank||i+1)+'</td><td class="name">'+face(p)+esc(p.name)+'</td><td class="hide-mobile">'+esc(p.correct??'—')+'</td><td class="score">'+esc(p.score)+' 分</td></tr>').join(''):'';
   $('empty').hidden=entries.length!==0;
   if(!entries.length)$('rows').innerHTML='';
   $('status').textContent='● 实时连接正常';
@@ -77,4 +80,4 @@ async function refresh(){
 }
 $('refresh').addEventListener('click',refresh);
 refresh();setInterval(refresh,5000);
-</script></body></html>
+document.addEventListener("visibilitychange",refresh);</script></body></html>

@@ -155,6 +155,20 @@ dialog{padding:20px}
 @media(max-width:360px){.tool svg.rules-icon{display:none}.logo{font-size:15px}.hero{padding-inline:12px}.desc{font-size:13px}.counter{font-size:14px}.link{font-size:14px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
+<style>
+.profile{display:flex;align-items:center;gap:13px;margin:10px 0 14px}
+#registration .pick{position:relative;display:inline-block;vertical-align:middle;overflow:hidden;color:#ab2119;margin:0;padding:4px 0}
+.pick input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.pick:focus-within{outline:2px solid #137da1}
+#clear{margin-left:12px;color:#83534a;font-size:14px}
+#photoHint{font-size:14px;color:#815242}
+#facePreview,.person-face{display:inline-grid;place-items:center;flex:none;width:56px;height:56px;background:#ffe0a7;border-radius:50%;font-weight:bold;color:#a72319;overflow:hidden;vertical-align:middle;font-size:22px}
+#facePreview img,.person-face img{width:100%;height:100%;object-fit:cover}
+.person-face{width:32px;height:32px;font-size:16px;margin-right:8px}
+.ranklink{display:block;text-align:center;font-size:17px;font-weight:800;color:#ac231b;padding:13px 4px;text-decoration:underline;text-underline-offset:5px}
+.leader-row{align-items:center;overflow-wrap:anywhere}
+@media(max-width:640px){#registration{width:100%}.cat{max-height:21svh}.hero{padding-block:19px}.profile{text-align:left;margin:7px 0 12px}}
+</style>
 </head>
 <body>
 <svg class="sky" aria-hidden="true" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
@@ -260,7 +274,13 @@ dialog{padding:20px}
 <use href="#coin" transform="translate(361 109) rotate(32) scale(.72)"/>
 </svg>
 <div id="registration">
-<label for="participantName">答题前请先登记姓名（登记成功后不可修改）</label>
+<label for="participantName">参赛姓名（登记后不可修改）</label>
+<div class="profile">
+  <span id="facePreview">福</span>
+  <div><label class="pick">选择头像<input type="file" id="picture" accept="image/jpeg,image/png,image/webp"></label>
+  <button type="button" id="clear" hidden>移除</button>
+  <div id="photoHint">可选，排行榜会显示头像、姓名和成绩</div></div>
+</div>
 <div class="register-row">
 <input id="participantName" type="text" maxlength="16" autocomplete="name" placeholder="请输入姓名">
 <button class="main" id="register" type="button">确认姓名</button>
@@ -271,6 +291,7 @@ dialog{padding:20px}
 <button class="main" id="start" disabled><span>开始答题</span><svg aria-hidden="true"><use href="#arrow"/></svg></button>
 </div>
 <div class="prizes" id="prizes"></div>
+<a class="ranklink" href="./leaderboard.html">查看实时排行榜</a>
 </section>
 <section class="panel" id="quiz" hidden>
 <div class="row">
@@ -296,11 +317,12 @@ dialog{padding:20px}
 <div>附加题<b id="bonus"></b></div>
 </div>
 <p id="rankline">正在查询实时排名…</p>
-<div id="leaderboard" aria-live="polite"></div>
+<div id="leaderboard" aria-live="polite"></div><a class="ranklink" href="./leaderboard.html">查看完整排行榜</a>
 </section>
 </main></div>
 <dialog id="dialog" aria-labelledby="heading"><div class="row"><h2 id="heading"></h2><button aria-label="关闭" id="close">×</button></div><div id="inside"></div></dialog>
 <div id="spark" aria-hidden="true"></div>
+<script src="./quiz-api.js"></script>
 <script>
 'use strict';
 const questions=[
@@ -334,7 +356,34 @@ const tiers=[
 const $=id=>document.getElementById(id);
 const letters="ABCD", key="xuxiong-quiz-2027-v1";
 const participantKey="xuxiong-quiz-participant-2027-v1";
-const API="https://new-year-quiz-api.philc5452.workers.dev";
+let avatar=null;
+const picture=$('picture');
+function preview(){
+  const box=$('facePreview');
+  box.textContent=$('participantName').value.trim().slice(0,1)||'福';
+  if(avatar){const img=new Image();img.src=avatar;img.alt='';box.replaceChildren(img)}
+  $('clear').hidden=!avatar;
+}
+$('participantName').oninput=preview;
+$('clear').onclick=()=>{avatar=null;picture.value='';preview();$('photoHint').textContent='可选，排行榜会显示头像、姓名和成绩'};
+picture.onchange=async()=>{
+  const file=picture.files[0];if(!file)return;
+  $('register').disabled=picture.disabled=true;
+  $('photoHint').textContent='正在处理头像…';
+  const url=URL.createObjectURL(file);
+  try{
+    if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>12582912)throw Error();
+    const img=new Image();img.src=url;await img.decode();
+    const w=img.naturalWidth,h=img.naturalHeight,s=Math.min(w,h);
+    const canvas=document.createElement('canvas');canvas.width=canvas.height=80;
+    const ctx=canvas.getContext('2d');ctx.fillStyle='#fff4d2';ctx.fillRect(0,0,80,80);
+    ctx.drawImage(img,(w-s)/2,(h-s)/2,s,s,0,0,80,80);
+    avatar=canvas.toDataURL('image/jpeg',.76);
+    if(avatar.length>10000)throw Error();
+    $('photoHint').textContent='上榜时会公开头像、姓名和成绩';
+  }catch{avatar=null;picture.value='';$('photoHint').textContent='请选择 12 MB 以内的 JPG、PNG 或 WebP 图片'}
+  finally{URL.revokeObjectURL(url);preview();$('register').disabled=picture.disabled=false}
+};
 let answers=Array(21).fill(null), index=0, finished=false, sound=false, audio, participant=null;
 function medal(n){
   const {border,fill,light,ribbon}=tiers[n];
@@ -397,7 +446,7 @@ function modal(title,html){
   if(!$('dialog').open)$('dialog').showModal();
 }
 $('close').onclick=()=>$('dialog').close();
-$('rules').onclick=()=>modal('答题规则','<p>前 20 题为单选题，每题 5 分，满分 100 分。提交前可以通过答题卡返回修改。</p><p>第 21 题为附加题，答对加 5 分，答错或跳过不扣分。按总分评奖，最高 105 分。</p><div class="prizes">'+$('prizes').innerHTML+'</div><p>成绩只在本机显示，领奖时可出示成绩页。</p>');
+$('rules').onclick=()=>modal('答题规则','<p>前 20 题为单选题，每题 5 分，满分 100 分。提交前可以通过答题卡返回修改。</p><p>第 21 题为附加题，答对加 5 分，答错或跳过不扣分。按总分评奖，最高 105 分。</p><div class="prizes">'+$('prizes').innerHTML+'</div><p>每个姓名只能登记一次。交卷后姓名、头像、正题答对数和总分会在排行榜公开。请使用活动昵称，不要填写联系方式。</p>');
 function save(){
   try{localStorage.setItem(key,JSON.stringify({answers,index,finished}))}catch{}
 }
@@ -446,31 +495,26 @@ $('register').onclick=async()=>{
   if(!name){$('registerStatus').textContent='请先输入姓名。';return}
   if([...name].length>16){$('registerStatus').textContent='姓名不能超过 16 个字符。';return}
   const button=$('register');
-  button.disabled=true;button.textContent='登记中…';
+  button.disabled=picture.disabled=$('participantName').disabled=true;button.textContent='登记中…';
   $('registerStatus').textContent='正在连接登记服务器，请稍候…';
-  const participantId=crypto.randomUUID();
-  const controller=new AbortController();
-  const timeout=setTimeout(()=>controller.abort(),12000);
+  const pendingKey=participantKey+'-pending';
   try{
-    const response=await fetch(API+'/api/register',{
-      method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({participantId,name}),
-      signal:controller.signal,
-      cache:'no-store'
-    });
-    const data=await response.json();
-    if(!response.ok)throw new Error(data.error||'姓名登记失败（HTTP '+response.status+'）');
-    participant={participantId:data.participantId,name:data.name};
+    const pending=JSON.parse(localStorage.getItem(pendingKey)||'null');
+    const participantId=pending?.name===name?pending.participantId:crypto.randomUUID();
+    localStorage.setItem(pendingKey,JSON.stringify({participantId,name}));
+    const data=await quizAPI('register',{participantId,name,avatar});
+    participant={participantId,name:data.name};
     localStorage.setItem(participantKey,JSON.stringify(participant));
+    localStorage.removeItem(pendingKey);
     $('registerStatus').textContent='姓名登记成功。';
     setRegisteredParticipant(participant);
   }catch(error){
     $('registerStatus').textContent=error.name==='AbortError'
       ?'连接登记服务器超时（12秒）。请检查网络，稍后重试；不要反复更换姓名。'
       :(error instanceof TypeError?'无法连接登记服务器，请检查网络或稍后重试。':(error.message||'登记失败，请稍后重试。'));
-    button.disabled=false;button.textContent='重新登记';
+    button.disabled=picture.disabled=$('participantName').disabled=false;button.textContent='重新登记';
   }finally{
-    clearTimeout(timeout);
+
   }
 };
 $('start').onclick=()=>{
@@ -510,16 +554,18 @@ function score(a){
   const total=correct*5+bonus;
   return {correct,bonus,total,rank:tiers.findIndex(t=>total>=t.min)};
 }
+let loadingRanks=false;
+setInterval(()=>{if(finished&&!document.hidden&&!$('result').hidden)loadLeaderboard()},5000);
 async function loadLeaderboard(){
+  if(loadingRanks)return;
+  loadingRanks=true;
   const host=$('leaderboard');
   try{
-    const response=await fetch(API+'/api/leaderboard',{cache:'no-store'});
-    if(!response.ok)throw new Error('排行榜暂时不可用');
-    const data=await response.json();
+    const data=await quizAPI('leaderboard');
     const entries=data.entries||[];
-    const mine=entries.findIndex(item=>item.participantId===participant?.participantId);
+    const mine=entries.findIndex(item=>item.name===participant?.name);
     $('rankline').textContent=mine>=0
-      ?'当前排名：第 '+(mine+1)+' 名 / 共 '+data.total+' 人'
+      ?'当前排名：第 '+(entries[mine].rank||mine+1)+' 名 / 共 '+entries.length+' 人'
       :'本次成绩已提交；当前排行榜共 '+data.total+' 人';
     host.replaceChildren();
     const heading=document.createElement('h3');
@@ -527,17 +573,20 @@ async function loadLeaderboard(){
     host.append(heading);
     entries.slice(0,10).forEach((entry,i)=>{
       const row=document.createElement('div');
-      row.className='leader-row'+(entry.participantId===participant?.participantId?' me':'');
+      row.className='leader-row'+(entry.name===participant?.name?' me':'');
       const left=document.createElement('span');
-      left.textContent=(i+1)+'. '+entry.name;
+      left.textContent=(entry.rank||i+1)+'. ';
+      const face=document.createElement('span');face.className='person-face';face.textContent=entry.name.slice(0,1);
+      if(quizPhoto(entry.avatar)){const img=new Image();img.alt='';img.src=entry.avatar;face.replaceChildren(img)}
+      left.append(face,document.createTextNode(entry.name));
       const right=document.createElement('span');
       right.textContent=entry.score+' 分';
       row.append(left,right);host.append(row);
     });
   }catch(error){
     $('rankline').textContent='成绩已提交，排行榜暂时无法加载。';
-    host.textContent='请稍后刷新页面查看排名。';
-  }
+    if(!host.children.length)host.textContent='稍后将自动更新。';
+  }finally{loadingRanks=false}
 }
 async function results(){
   const {correct,bonus,total,rank}=score(answers);
@@ -555,18 +604,18 @@ async function submitScore(){
   const button=$('next');
   button.disabled=true;
   try{
-    const response=await fetch(API+'/api/submit',{
-      method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({
-        participantId:participant.participantId,
-        name:participant.name,score:total,correct,bonus
-      })
-    });
-    const data=await response.json();
-    if(!response.ok)throw new Error(data.error||'成绩提交失败');
+    const payload={participantId:participant.participantId,name:participant.name,choices:answers.map(a=>a||'-').join('')};
+    let data;
+    try{data=await quizAPI('submit',payload)}
+    catch(err){
+      if(err.code!=='unregistered')throw err;
+      await quizAPI('register',{participantId:participant.participantId,name:participant.name,avatar:null});
+      data=await quizAPI('submit',payload);
+    }
+    if(data.score!==total)throw new Error('该姓名已交卷，请到排行榜核对原成绩。');
     finished=true;save();await results();beep(880);celebrate();
   }catch(error){
-    modal('提交未成功','<p>'+String(error.message||'请检查网络后重试。').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</p><p>你的答题记录仍保留，可以关闭提示后重新提交。</p>');
+    modal('提交未成功','<p>'+String(error.name==='AbortError'?'提交超时，请重试。':error.message||'请检查网络后重试。').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</p><p>你的答题记录仍保留，可以关闭提示后重新提交。</p>');
   }finally{
     button.disabled=false;
   }
@@ -589,6 +638,18 @@ document.addEventListener('keydown',event=>{
   if(event.key==='ArrowLeft')$('prev').click();
   if(event.key==='ArrowRight')$('next').click();
 });
+if(location.hash.startsWith('#resume=')){
+  const packed=location.hash.slice(8);
+  history.replaceState(null,'',location.pathname);
+  try{
+    if(/^[A-D-]{21}$/.test(packed)&&!localStorage.getItem(key)){
+      const copy=Array.from(packed,c=>c==='-'?null:c);
+      const missing=copy.indexOf(null);
+      localStorage.setItem(key,JSON.stringify({answers:copy,index:missing<0?20:missing,finished:false}));
+      $('registerStatus').textContent='已恢复未交卷的选项，请登记原来的姓名后继续。';
+    }
+  }catch{}
+}
 try{
   const savedParticipant=JSON.parse(localStorage.getItem(participantKey));
   if(savedParticipant&&savedParticipant.participantId&&savedParticipant.name){
